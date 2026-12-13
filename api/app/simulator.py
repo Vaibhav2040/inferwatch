@@ -31,7 +31,9 @@ def ood_sentence(rng: random.Random) -> str:
 
 
 class Simulator:
-    def __init__(self, samples_path: Path, emit: Callable[[str], None], rps: float, drift_seconds: int):
+    def __init__(
+        self, samples_path: Path, emit: Callable[[str], None], rps: float, drift_seconds: int, seed: int | None = None
+    ):
         rows = json.loads(samples_path.read_text()) if samples_path.exists() else []
         self.samples: list[str] = [r["text"] for r in rows]
         by_label: dict[str, list[str]] = {}
@@ -44,7 +46,7 @@ class Simulator:
         self.drift_seconds = drift_seconds
         self.mode = "normal" if self.samples else "off"
         self.drift_until: float | None = None
-        self._rng = random.Random()
+        self._rng = random.Random(seed)
         self._task: asyncio.Task | None = None
 
     def set_mode(self, mode: str) -> None:

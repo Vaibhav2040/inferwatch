@@ -87,8 +87,9 @@ def test_psi():
 
 
 def test_simulator_drift_mode_produces_ood_text(artifacts):
-    sim = Simulator(artifacts / "samples.json", lambda t: None, rps=1, drift_seconds=60)
+    sim = Simulator(artifacts / "samples.json", lambda t: None, rps=1, drift_seconds=60, seed=0)
     sim.set_mode("drift")
-    texts = [sim.next_text() for _ in range(200)]
+    texts = [sim.next_text() for _ in range(1000)]
     samples = {r["text"] for r in json.loads((artifacts / "samples.json").read_text())}
-    assert np.mean([t not in samples for t in texts]) > 0.5
+    # about 55% of drift traffic is out-of-domain text
+    assert 0.45 < np.mean([t not in samples for t in texts]) < 0.65
