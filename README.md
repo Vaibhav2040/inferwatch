@@ -5,7 +5,9 @@ production-style ML service with live monitoring.** The model is retrained from 
 to a single ONNX graph and served by FastAPI. A Next.js dashboard shows real-time latency percentiles, throughput
 and data drift, and lets you inject a drift incident and watch the detector catch it.
 
-**Live demo:** _deploying to Render_ · **API docs:** `/docs` · **Prometheus metrics:** `/metrics`
+**Live demo:** [inferwatch.onrender.com](https://inferwatch.onrender.com) · **API docs:** [/docs](https://inferwatch.onrender.com/docs) · **Prometheus metrics:** [/metrics](https://inferwatch.onrender.com/metrics)
+
+_Hosted on Render's free tier: if nobody has visited for 15 minutes, the first load takes about a minute while it wakes up._
 
 > Research and portfolio demo only. It is not a medical or diagnostic tool. If you are struggling, in the US call or
 > text 988, or find a helpline at [findahelpline.com](https://findahelpline.com).
