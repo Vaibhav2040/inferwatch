@@ -5,7 +5,7 @@ production-style ML service with live monitoring.** The model is retrained from 
 to a single ONNX graph and served by FastAPI. A Next.js dashboard shows real-time latency percentiles, throughput
 and data drift, and lets you inject a drift incident and watch the detector catch it.
 
-**Live demo:** _coming soon_ · **API docs:** `/docs` · **Prometheus metrics:** `/metrics`
+**Live demo:** [vaibhav2040-inferwatch.hf.space](https://vaibhav2040-inferwatch.hf.space) · **API docs:** [/docs](https://vaibhav2040-inferwatch.hf.space/docs) · **Prometheus metrics:** [/metrics](https://vaibhav2040-inferwatch.hf.space/metrics)
 
 > Research and portfolio demo only. It is not a medical or diagnostic tool. If you are struggling, in the US call or
 > text 988, or find a helpline at [findahelpline.com](https://findahelpline.com).
