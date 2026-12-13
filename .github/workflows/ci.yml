@@ -76,20 +76,3 @@ jobs:
             -d '{"texts":["work deadlines are piling up and i am so stressed i cannot relax"]}' | tee /dev/stderr | grep -q '"label"'
           curl -sf localhost:7860/ | grep -q InferWatch
           docker logs app
-
-  deploy:
-    name: Deploy to Hugging Face Spaces
-    needs: docker
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.HF_SPACE != ''
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: pip install huggingface_hub
-      - run: python scripts/deploy_space.py
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_SPACE: ${{ vars.HF_SPACE }}
-          REPO_URL: ${{ github.server_url }}/${{ github.repository }}

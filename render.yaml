@@ -1,0 +1,16 @@
+# Render Blueprint: free Docker web service. Render builds the Dockerfile,
+# which downloads the MindBridge dataset, trains, and runs the quality gate.
+services:
+  - type: web
+    name: inferwatch
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "7860"
+      # Free instances have a small CPU share; keep the demo simulator light.
+      - key: SIMULATOR_RPS
+        value: "2"

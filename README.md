@@ -5,7 +5,7 @@ production-style ML service with live monitoring.** The model is retrained from 
 to a single ONNX graph and served by FastAPI. A Next.js dashboard shows real-time latency percentiles, throughput
 and data drift, and lets you inject a drift incident and watch the detector catch it.
 
-**Live demo:** [vaibhav2040-inferwatch.hf.space](https://vaibhav2040-inferwatch.hf.space) · **API docs:** [/docs](https://vaibhav2040-inferwatch.hf.space/docs) · **Prometheus metrics:** [/metrics](https://vaibhav2040-inferwatch.hf.space/metrics)
+**Live demo:** _deploying to Render_ · **API docs:** `/docs` · **Prometheus metrics:** `/metrics`
 
 > Research and portfolio demo only. It is not a medical or diagnostic tool. If you are struggling, in the US call or
 > text 988, or find a helpline at [findahelpline.com](https://findahelpline.com).
@@ -24,7 +24,7 @@ takes to run that model as a service.
 | Monitoring | none | p50/p95/p99 latency, throughput, Prometheus metrics, and drift detection |
 | Reproducibility | run notebooks by hand | `ml/train.py` retrains from a pinned dataset commit in CI and in the Docker build |
 | Quality gate | none | CI fails if weighted-F1 drops below 0.70 or ONNX disagrees with scikit-learn |
-| Deployment | local | Docker image, auto-deployed to Hugging Face Spaces from `main` |
+| Deployment | local | Docker image, auto-deployed to Render (free tier) from `main` via `render.yaml` |
 
 ## Model
 
@@ -113,7 +113,7 @@ ml/          data loading, MindBridge text cleaning, training, ONNX export and f
 api/app/     FastAPI app: predictor, monitor (latency, throughput, PSI), simulator, rate limiter
 api/tests/   pytest suite (runs offline on a synthetic dataset)
 dashboard/   Next.js + TypeScript + Recharts dashboard
-scripts/     load test and Hugging Face Spaces deploy
+scripts/     load test
 ```
 
 ## Design notes
