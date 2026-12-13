@@ -1,0 +1,8 @@
+# Runtime (inference API)
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+onnxruntime==1.32.0
+numpy==2.5.5
+prometheus_client==0.26.0
+pydantic==2.14.4
+nltk==3.10.4

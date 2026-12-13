@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python -m nltk.downloader -q stopwords wordnet
+      - run: pytest -q
+
+  train:
+    name: Train + quality gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-train.txt
+      - run: python -m nltk.downloader -q stopwords wordnet
+      # Fails the build if ONNX disagrees with scikit-learn or weighted-F1 drops below 0.70.
+      - run: python -W ignore -m ml.train --data mindbridge --out artifacts --min-weighted-f1 0.70
+      - name: Publish metrics to the job summary
+        run: |
+          echo '### Model metrics' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat artifacts/metrics.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-metrics
+          path: artifacts/metrics.json
+
+  dashboard:
+    name: Dashboard typecheck + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  docker:
+    name: Docker image + smoke test
+    needs: [test, train, dashboard]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t inferwatch .
+      - name: Smoke test the container
+        run: |
+          docker run -d -p 7860:7860 --name app inferwatch
+          for i in $(seq 1 30); do curl -sf localhost:7860/api/health && break; sleep 1; done
+          curl -sf -X POST localhost:7860/api/predict -H 'content-type: application/json' \
+            -d '{"texts":["work deadlines are piling up and i am so stressed i cannot relax"]}' | tee /dev/stderr | grep -q '"label"'
+          curl -sf localhost:7860/ | grep -q InferWatch
+          docker logs app
+
+  deploy:
+    name: Deploy to Hugging Face Spaces
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.HF_SPACE != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install huggingface_hub
+      - run: python scripts/deploy_space.py
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}

@@ -1,0 +1,8 @@
+.venv
+**/node_modules
+dashboard/.next
+dashboard/out
+artifacts
+**/__pycache__
+.pytest_cache
+.git
